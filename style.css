@@ -1,0 +1,637 @@
+/* ==============================================
+   🎨 style.css — Social Downloader
+   เขียนด้วยหัวใจ Gen Z อย่างแท้ทรู 555+
+   ============================================== */
+
+/* --- ตัวแปรสี สำหรับ dark/light mode --- */
+:root {
+  --bg-deep: #07070f;
+  --bg-mid: #0d0d1f;
+  --text-bright: #eeeeff;
+  --text-dim: rgba(238, 238, 255, 0.55);
+  --accent: #7c3aed;
+  --accent2: #ec4899;
+  --glow: rgba(124, 58, 237, 0.45);
+  --glow2: rgba(236, 72, 153, 0.3);
+  --glass-bg: rgba(255, 255, 255, 0.05);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --shadow: 0 25px 70px rgba(0, 0, 0, 0.65);
+  --shadow-hover: 0 35px 80px rgba(0, 0, 0, 0.75);
+  --input-bg: rgba(255, 255, 255, 0.06);
+  --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Light mode — สว่างแต่ยังดูดีอยู่นะ */
+[data-theme="light"] {
+  --bg-deep: #eef0ff;
+  --bg-mid: #e4e8ff;
+  --text-bright: #1a1a3e;
+  --text-dim: rgba(26, 26, 62, 0.55);
+  --accent: #6d28d9;
+  --accent2: #db2777;
+  --glow: rgba(109, 40, 217, 0.2);
+  --glow2: rgba(219, 39, 119, 0.15);
+  --glass-bg: rgba(255, 255, 255, 0.7);
+  --glass-border: rgba(255, 255, 255, 0.85);
+  --shadow: 0 20px 60px rgba(0, 0, 80, 0.12);
+  --shadow-hover: 0 30px 70px rgba(0, 0, 80, 0.18);
+  --input-bg: rgba(255, 255, 255, 0.85);
+}
+
+/* --- Base Reset ที่ใครๆ ก็ต้องมี --- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Inter', 'Sarabun', sans-serif;
+  background: var(--bg-deep);
+  color: var(--text-bright);
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background var(--transition), color var(--transition);
+}
+
+/* --- Orbs แบบ animated สำหรับ background --- */
+.bg-orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.22;
+  pointer-events: none;
+  animation: orbFloat 14s ease-in-out infinite;
+  z-index: 0;
+}
+
+[data-theme="light"] .bg-orb {
+  opacity: 0.1;
+}
+
+.orb-1 {
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, #7c3aed, transparent);
+  top: -200px;
+  left: -200px;
+  animation-delay: 0s;
+}
+
+.orb-2 {
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, #ec4899, transparent);
+  bottom: -150px;
+  right: -150px;
+  animation-delay: -5s;
+}
+
+.orb-3 {
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, #3b82f6, transparent);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  animation-delay: -10s;
+}
+
+@keyframes orbFloat {
+
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+
+  33% {
+    transform: translate(30px, -20px) scale(1.05);
+  }
+
+  66% {
+    transform: translate(-20px, 30px) scale(0.97);
+  }
+}
+
+/* --- Glassmorphism card — หัวใจของ design นี้เลย --- */
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow);
+  transition: box-shadow var(--transition), border-color var(--transition), background var(--transition);
+}
+
+/* --- Platform cards ที่มี 3D tilt สุดปัง --- */
+.platform-card {
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transform: perspective(1200px);
+  transition: box-shadow var(--transition), border-color var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+
+.platform-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity var(--transition);
+  border-radius: inherit;
+}
+
+.platform-card:hover::before {
+  opacity: 1;
+}
+
+.platform-card:hover {
+  border-color: rgba(255, 255, 255, 0.25) !important;
+  box-shadow: var(--shadow-hover);
+}
+
+/* gradient overlay per platform */
+.platform-card[data-p="instagram"]::before {
+  background: linear-gradient(135deg, rgba(240, 148, 51, .15), rgba(220, 39, 67, .15), rgba(188, 24, 136, .15));
+}
+
+.platform-card[data-p="facebook"]::before {
+  background: radial-gradient(circle, rgba(24, 119, 242, .2), transparent);
+}
+
+.platform-card[data-p="tiktok"]::before {
+  background: radial-gradient(circle, rgba(0, 242, 234, .12), rgba(255, 0, 80, .1), transparent);
+}
+
+.platform-card[data-p="youtube"]::before {
+  background: radial-gradient(circle, rgba(255, 0, 0, .2), transparent);
+}
+
+/* Icon colors */
+.icon-ig {
+  background: linear-gradient(135deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.icon-fb {
+  color: #1877F2;
+}
+
+.icon-tt {
+  background: linear-gradient(135deg, #00f2ea, #ff0050);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.icon-yt {
+  color: #FF0000;
+}
+
+/* --- Header bar --- */
+header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  padding: 13px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--glass-border);
+  transition: background var(--transition), border-color var(--transition);
+}
+
+.logo-text {
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.ctrl-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-family: inherit;
+  font-weight: 500;
+  transition: all var(--transition);
+}
+
+.ctrl-btn:hover {
+  border-color: var(--accent);
+  color: var(--text-bright);
+  background: rgba(124, 58, 237, 0.1);
+}
+
+.music-active {
+  color: var(--accent) !important;
+  border-color: var(--accent) !important;
+}
+
+/* Music visualizer bars */
+.music-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+
+.music-bar {
+  width: 3px;
+  background: var(--accent);
+  border-radius: 3px;
+  animation: beat 0.8s ease-in-out infinite;
+}
+
+.music-bar:nth-child(2) {
+  animation-delay: .15s;
+}
+
+.music-bar:nth-child(3) {
+  animation-delay: .3s;
+}
+
+@keyframes beat {
+
+  0%,
+  100% {
+    height: 4px;
+  }
+
+  50% {
+    height: 14px;
+  }
+}
+
+/* --- Terms Modal --- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 5, 0.88);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeIn 0.35s ease;
+}
+
+[data-theme="light"] .modal-overlay {
+  background: rgba(180, 190, 230, 0.8);
+}
+
+.modal-box {
+  animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes popIn {
+  from {
+    transform: scale(0.7) translateY(40px);
+    opacity: 0;
+  }
+
+  to {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+/* --- Download Page --- */
+.download-page {
+  animation: fadeInUp 0.45s ease;
+}
+
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 0.875rem;
+  background: none;
+  border: none;
+  padding: 6px 2px;
+  font-family: inherit;
+  transition: color var(--transition), transform var(--transition);
+}
+
+.back-btn:hover {
+  color: var(--accent);
+  transform: translateX(-4px);
+}
+
+/* URL Input */
+.url-input {
+  width: 100%;
+  background: var(--input-bg);
+  border: 1.5px solid var(--glass-border);
+  border-radius: 14px;
+  padding: 15px 52px 15px 20px;
+  color: var(--text-bright);
+  font-size: 0.95rem;
+  font-family: inherit;
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+}
+
+.url-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--glow), 0 0 30px var(--glow);
+}
+
+.url-input::placeholder {
+  color: var(--text-dim);
+}
+
+/* Download Button */
+.dl-btn {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border: none;
+  border-radius: 14px;
+  padding: 15px 28px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.95rem;
+  font-family: inherit;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s;
+}
+
+.dl-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, .15), transparent);
+  opacity: 0;
+  transition: opacity var(--transition);
+}
+
+.dl-btn:hover:not(:disabled)::after {
+  opacity: 1;
+}
+
+.dl-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 15px 40px var(--glow);
+}
+
+.dl-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.dl-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Spinner */
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 2.5px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin .75s linear infinite;
+  display: inline-block;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Result Card */
+.result-card {
+  animation: fadeInUp 0.45s ease;
+}
+
+.result-cover {
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  border-radius: 12px;
+  display: block;
+  background: var(--bg-mid);
+}
+
+/* Quality Buttons */
+.q-btn {
+  flex: 1;
+  padding: 13px 6px;
+  border-radius: 11px;
+  border: 1.5px solid var(--glass-border);
+  background: var(--glass-bg);
+  color: var(--text-bright);
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  transition: all var(--transition);
+}
+
+.q-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: rgba(124, 58, 237, 0.15);
+  transform: translateY(-3px);
+  box-shadow: 0 10px 28px var(--glow);
+}
+
+.q-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* Pill ที่ user เลือกอยู่ — highlight บอก user ว่านี่แหละที่เลือก */
+.q-btn.selected {
+  border-color: var(--accent) !important;
+  background: rgba(124, 58, 237, 0.22) !important;
+  color: var(--text-bright);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px var(--glow);
+}
+
+.q-sub {
+  font-size: 0.68rem;
+  color: var(--text-dim);
+}
+
+.q-hd {
+  border-color: rgba(251, 191, 36, .4) !important;
+}
+
+.q-hd:hover:not(:disabled) {
+  border-color: #fbbf24 !important;
+  box-shadow: 0 10px 28px rgba(251, 191, 36, 0.3) !important;
+}
+
+.q-4k {
+  border-color: rgba(52, 211, 153, .4) !important;
+}
+
+.q-4k:hover:not(:disabled) {
+  border-color: #34d399 !important;
+  box-shadow: 0 10px 28px rgba(52, 211, 153, 0.25) !important;
+}
+
+/* Another button */
+.another-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  padding: 11px;
+  border-radius: 11px;
+  border: 1.5px dashed var(--glass-border);
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.875rem;
+  transition: all var(--transition);
+}
+
+.another-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(124, 58, 237, 0.08);
+}
+
+/* --- Toast --- */
+.toast {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  color: var(--text-bright);
+  padding: 11px 22px;
+  border-radius: 50px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  max-width: 88vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+}
+
+.toast-err {
+  border-color: rgba(239, 68, 68, 0.6) !important;
+}
+
+.toast-ok {
+  border-color: rgba(52, 211, 153, 0.6) !important;
+}
+
+/* Icon floating animation on platform pages */
+.float-icon {
+  animation: floatY 4s ease-in-out infinite;
+}
+
+@keyframes floatY {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+/* --- Keyframes --- */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* --- Utility --- */
+.hidden {
+  display: none !important;
+}
+
+/* Mobile tweaks */
+@media (max-width:640px) {
+  header {
+    padding: 10px 14px;
+  }
+
+  .logo-text {
+    font-size: 1rem;
+  }
+
+  .ctrl-btn span {
+    display: none;
+  }
+
+  .ctrl-btn {
+    padding: 7px 10px;
+  }
+}

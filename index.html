@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+    content="Social Downloader – โหลดวิดีโอจาก Instagram, Facebook, TikTok, YouTube แบบไม่มีลายน้ำ ฟรี 100%" />
+  <title>Social Downloader 🎬</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Sarabun:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <!-- FontAwesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'Sarabun', 'sans-serif'] } } } }</script>
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!-- Background Orbs -->
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+
+  <!-- YouTube Player (hidden, for background music) -->
+  <div id="yt-player"
+    style="position:fixed;width:1px;height:1px;top:-9999px;left:-9999px;pointer-events:none;opacity:0;"></div>
+
+  <!-- ===================== TERMS MODAL ===================== -->
+  <div id="modal-terms" class="modal-overlay">
+    <div class="modal-box glass-card rounded-3xl p-8 max-w-md w-full relative">
+      <!-- Logo -->
+      <div class="text-center mb-6">
+        <div class="text-5xl mb-3">🎬</div>
+        <h2 class="text-2xl font-black mb-1" id="terms-title">ข้อตกลงการใช้งาน</h2>
+        <p class="text-sm" style="color:var(--text-dim)" id="terms-sub">กรุณาอ่านและยอมรับก่อนใช้งาน</p>
+      </div>
+      <!-- Terms List -->
+      <ul class="space-y-3 mb-7 text-sm" style="color:var(--text-dim)" id="terms-list">
+        <li class="flex items-start gap-3"><i class="fa-solid fa-shield-halved mt-0.5"
+            style="color:var(--accent)"></i><span>ใช้งานเพื่อส่วนตัวเท่านั้น ห้ามนำไปขายหรือใช้เชิงพาณิชย์</span></li>
+        <li class="flex items-start gap-3"><i class="fa-solid fa-copyright mt-0.5"
+            style="color:var(--accent)"></i><span>เคารพลิขสิทธิ์เจ้าของผลงาน ไม่นำไปเผยแพร่โดยไม่ได้รับอนุญาต</span>
+        </li>
+        <li class="flex items-start gap-3"><i class="fa-solid fa-user-secret mt-0.5"
+            style="color:var(--accent)"></i><span>เราไม่เก็บข้อมูลของคุณ ปลอดภัย 100%</span></li>
+        <li class="flex items-start gap-3"><i class="fa-solid fa-gavel mt-0.5"
+            style="color:var(--accent)"></i><span>ผู้ใช้รับผิดชอบการดาวน์โหลดของตนเองทุกกรณี</span></li>
+      </ul>
+      <button id="btn-agree" class="dl-btn">
+        <i class="fa-solid fa-circle-check"></i>
+        <span id="terms-agree-text">ยอมรับ และเริ่มใช้งาน!</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================== HEADER ===================== -->
+  <header id="header-el">
+    <button class="logo-text bg-transparent border-none cursor-pointer" onclick="navigate('home')"
+      style="font-family:inherit">
+      <i class="fa-solid fa-film mr-2" style="font-size:1rem"></i>Social Downloader
+    </button>
+    <div class="flex items-center gap-2">
+      <!-- Music btn -->
+      <button id="btn-music" class="ctrl-btn" onclick="toggleMusic()" title="Music">
+        <i class="fa-solid fa-music" id="music-icon"></i>
+        <div class="music-bars hidden" id="music-bars">
+          <div class="music-bar"></div>
+          <div class="music-bar"></div>
+          <div class="music-bar"></div>
+        </div>
+        <span id="music-label">Music</span>
+      </button>
+      <!-- Lang toggle -->
+      <button id="btn-lang" class="ctrl-btn" onclick="toggleLang()">
+        <i class="fa-solid fa-earth-asia"></i>
+        <span id="lang-label">TH</span>
+      </button>
+      <!-- Theme toggle -->
+      <button id="btn-theme" class="ctrl-btn" onclick="toggleTheme()">
+        <i class="fa-solid fa-moon" id="theme-icon"></i>
+        <span id="theme-label">Dark</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================== MAIN CONTENT ===================== -->
+  <main class="relative z-10 pt-20 pb-10 min-h-screen">
+
+    <!-- ========== HOME PAGE ========== -->
+    <section id="page-home" class="max-w-2xl mx-auto px-5 py-10">
+      <div class="text-center mb-10">
+        <div class="inline-block px-4 py-1.5 rounded-full text-xs font-semibold mb-4 glass-card"
+          style="color:var(--accent)">
+          <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>
+          <span data-i18n="badge">ไม่มีลายน้ำ • ฟรี • ไม่ต้องลงทะเบียน</span>
+        </div>
+        <h1 class="text-4xl sm:text-5xl font-black mb-4 leading-tight" data-i18n="home.title">
+          โหลดวิดีโอ<br /><span
+            style="background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">ไม่มีลายน้ำ</span>
+        </h1>
+        <p class="text-lg" style="color:var(--text-dim)" data-i18n="home.sub">เลือก platform ที่อยากโหลดได้เลยจ้า 👇</p>
+      </div>
+
+      <!-- Platform Grid -->
+      <div class="grid grid-cols-2 gap-4">
+
+        <!-- Instagram -->
+        <div class="platform-card glass-card rounded-2xl p-6 text-center" data-p="instagram"
+          onclick="navigate('instagram')">
+          <div class="text-5xl mb-3 float-icon icon-ig"><i class="fa-brands fa-instagram"></i></div>
+          <div class="font-bold text-lg mb-1">Instagram</div>
+          <div class="text-xs" style="color:var(--text-dim)" data-i18n="card.ig">Reels · Stories · Posts</div>
+        </div>
+
+        <!-- Facebook -->
+        <div class="platform-card glass-card rounded-2xl p-6 text-center" data-p="facebook"
+          onclick="navigate('facebook')">
+          <div class="text-5xl mb-3 float-icon icon-fb" style="animation-delay:.5s"><i
+              class="fa-brands fa-facebook"></i></div>
+          <div class="font-bold text-lg mb-1">Facebook</div>
+          <div class="text-xs" style="color:var(--text-dim)" data-i18n="card.fb">Videos · Reels</div>
+        </div>
+
+        <!-- TikTok -->
+        <div class="platform-card glass-card rounded-2xl p-6 text-center" data-p="tiktok" onclick="navigate('tiktok')">
+          <div class="text-5xl mb-3 float-icon icon-tt" style="animation-delay:1s"><i class="fa-brands fa-tiktok"></i>
+          </div>
+          <div class="font-bold text-lg mb-1">TikTok</div>
+          <div class="text-xs" style="color:var(--text-dim)" data-i18n="card.tt">Videos · Slideshows</div>
+        </div>
+
+        <!-- YouTube -->
+        <div class="platform-card glass-card rounded-2xl p-6 text-center" data-p="youtube"
+          onclick="navigate('youtube')">
+          <div class="text-5xl mb-3 float-icon icon-yt" style="animation-delay:1.5s"><i
+              class="fa-brands fa-youtube"></i></div>
+          <div class="font-bold text-lg mb-1">YouTube</div>
+          <div class="text-xs" style="color:var(--text-dim)" data-i18n="card.yt">Videos · Shorts</div>
+        </div>
+
+      </div>
+
+      <!-- Footer note -->
+      <p class="text-center text-xs mt-8" style="color:var(--text-dim)">
+        <i class="fa-solid fa-circle-info mr-1"></i>
+        <span data-i18n="home.note">ใช้ API สาธารณะ รองรับการโหลดแบบไม่มีลายน้ำ</span>
+      </p>
+    </section>
+
+    <!-- ========== DOWNLOAD PAGE TEMPLATE (shared structure, 4 instances) ========== -->
+
+    <!-- Instagram Download Page -->
+    <section id="page-instagram" class="hidden download-page max-w-xl mx-auto px-5 py-8">
+      <button class="back-btn mb-6" onclick="navigate('home')">
+        <i class="fa-solid fa-arrow-left"></i><span data-i18n="back">← กลับหน้าหลัก</span>
+      </button>
+      <div class="text-center mb-8">
+        <div class="text-5xl float-icon icon-ig mb-3"><i class="fa-brands fa-instagram"></i></div>
+        <h2 class="text-2xl font-black" data-i18n="dl.ig.title">Instagram Downloader</h2>
+        <p class="text-sm mt-1" style="color:var(--text-dim)" data-i18n="dl.ig.sub">Reels, Stories, Posts — ไม่มีลายน้ำ
+        </p>
+      </div>
+      <div class="glass-card rounded-2xl p-6">
+        <div class="relative">
+          <input id="input-instagram" type="url" class="url-input" data-i18n-placeholder="input.placeholder"
+            placeholder="วางลิงก์ Instagram ที่นี่..." />
+          <button class="absolute right-4 top-1/2 -translate-y-1/2 text-sm"
+            style="background:none;border:none;color:var(--text-dim);cursor:pointer" onclick="pasteUrl('instagram')"
+            title="Paste">
+            <i class="fa-solid fa-paste"></i>
+          </button>
+        </div>
+        <button id="btn-instagram" class="dl-btn" onclick="handleDownload('instagram')">
+          <i class="fa-solid fa-download"></i>
+          <span id="btn-instagram-text" data-i18n="dl.btn">โหลดเลย!</span>
+        </button>
+        <!-- Result -->
+        <div id="result-instagram" class="hidden result-card mt-6 space-y-4">
+          <img id="cover-instagram" class="result-cover" src="" alt="cover" />
+          <p id="title-instagram" class="font-semibold text-sm leading-snug"></p>
+          <p class="text-xs font-semibold uppercase tracking-widest" style="color:var(--text-dim)" data-i18n="ql.label">
+            เลือกคุณภาพ</p>
+          <div class="flex gap-2" id="ql-instagram">
+            <button id="q-normal-instagram" class="q-btn" onclick="selectQuality('instagram','normal')">
+              <i class="fa-solid fa-film"></i><span data-i18n="ql.normal">ปกติ</span><span class="q-sub">480p</span>
+            </button>
+            <button id="q-hd-instagram" class="q-btn q-hd" onclick="selectQuality('instagram','hd')">
+              <i class="fa-solid fa-tv"></i><span>HD</span><span class="q-sub">1080p</span>
+            </button>
+            <button id="q-4k-instagram" class="q-btn q-4k" disabled onclick="selectQuality('instagram','4k')">
+              <i class="fa-solid fa-star"></i><span>4K</span><span class="q-sub">N/A</span>
+            </button>
+          </div>
+          <button id="dl-action-instagram" class="dl-btn" onclick="triggerDownload('instagram')">
+            <i class="fa-solid fa-download"></i><span data-i18n="dl.btn">โหลดเลย!</span>
+          </button>
+          <button class="another-btn" onclick="resetDownload('instagram')">
+            <i class="fa-solid fa-rotate-right"></i>
+            <span data-i18n="dl.another">โหลดวิดีโออื่น</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Facebook Download Page -->
+    <section id="page-facebook" class="hidden download-page max-w-xl mx-auto px-5 py-8">
+      <button class="back-btn mb-6" onclick="navigate('home')">
+        <i class="fa-solid fa-arrow-left"></i><span data-i18n="back">← กลับหน้าหลัก</span>
+      </button>
+      <div class="text-center mb-8">
+        <div class="text-5xl float-icon icon-fb mb-3" style="color:#1877F2"><i class="fa-brands fa-facebook"></i></div>
+        <h2 class="text-2xl font-black" data-i18n="dl.fb.title">Facebook Downloader</h2>
+        <p class="text-sm mt-1" style="color:var(--text-dim)" data-i18n="dl.fb.sub">Videos & Reels — ไม่มีลายน้ำ</p>
+      </div>
+      <div class="glass-card rounded-2xl p-6">
+        <div class="relative">
+          <input id="input-facebook" type="url" class="url-input" data-i18n-placeholder="input.placeholder"
+            placeholder="วางลิงก์ Facebook ที่นี่..." />
+          <button class="absolute right-4 top-1/2 -translate-y-1/2 text-sm"
+            style="background:none;border:none;color:var(--text-dim);cursor:pointer" onclick="pasteUrl('facebook')">
+            <i class="fa-solid fa-paste"></i>
+          </button>
+        </div>
+        <button id="btn-facebook" class="dl-btn" onclick="handleDownload('facebook')">
+          <i class="fa-solid fa-download"></i>
+          <span id="btn-facebook-text" data-i18n="dl.btn">โหลดเลย!</span>
+        </button>
+        <div id="result-facebook" class="hidden result-card mt-6 space-y-4">
+          <img id="cover-facebook" class="result-cover" src="" alt="cover" />
+          <p id="title-facebook" class="font-semibold text-sm leading-snug"></p>
+          <p class="text-xs font-semibold uppercase tracking-widest" style="color:var(--text-dim)" data-i18n="ql.label">
+            เลือกคุณภาพ</p>
+          <div class="flex gap-2" id="ql-facebook">
+            <button id="q-normal-facebook" class="q-btn" onclick="selectQuality('facebook','normal')"><i
+                class="fa-solid fa-film"></i><span data-i18n="ql.normal">ปกติ</span><span
+                class="q-sub">SD</span></button>
+            <button id="q-hd-facebook" class="q-btn q-hd" onclick="selectQuality('facebook','hd')"><i
+                class="fa-solid fa-tv"></i><span>HD</span><span class="q-sub">1080p</span></button>
+            <button id="q-4k-facebook" class="q-btn q-4k" disabled onclick="selectQuality('facebook','4k')"><i
+                class="fa-solid fa-star"></i><span>4K</span><span class="q-sub">N/A</span></button>
+          </div>
+          <button id="dl-action-facebook" class="dl-btn" onclick="triggerDownload('facebook')">
+            <i class="fa-solid fa-download"></i><span data-i18n="dl.btn">โหลดเลย!</span>
+          </button>
+          <button class="another-btn" onclick="resetDownload('facebook')"><i class="fa-solid fa-rotate-right"></i><span
+              data-i18n="dl.another">โหลดวิดีโออื่น</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TikTok Download Page -->
+    <section id="page-tiktok" class="hidden download-page max-w-xl mx-auto px-5 py-8">
+      <button class="back-btn mb-6" onclick="navigate('home')">
+        <i class="fa-solid fa-arrow-left"></i><span data-i18n="back">← กลับหน้าหลัก</span>
+      </button>
+      <div class="text-center mb-8">
+        <div class="text-5xl float-icon icon-tt mb-3"><i class="fa-brands fa-tiktok"></i></div>
+        <h2 class="text-2xl font-black" data-i18n="dl.tt.title">TikTok Downloader</h2>
+        <p class="text-sm mt-1" style="color:var(--text-dim)" data-i18n="dl.tt.sub">Videos & Slideshows — ไม่มีลายน้ำ
+        </p>
+      </div>
+      <div class="glass-card rounded-2xl p-6">
+        <div class="relative">
+          <input id="input-tiktok" type="url" class="url-input" data-i18n-placeholder="input.placeholder"
+            placeholder="วางลิงก์ TikTok ที่นี่..." />
+          <button class="absolute right-4 top-1/2 -translate-y-1/2 text-sm"
+            style="background:none;border:none;color:var(--text-dim);cursor:pointer" onclick="pasteUrl('tiktok')">
+            <i class="fa-solid fa-paste"></i>
+          </button>
+        </div>
+        <button id="btn-tiktok" class="dl-btn" onclick="handleDownload('tiktok')">
+          <i class="fa-solid fa-download"></i>
+          <span id="btn-tiktok-text" data-i18n="dl.btn">โหลดเลย!</span>
+        </button>
+        <div id="result-tiktok" class="hidden result-card mt-6 space-y-4">
+          <img id="cover-tiktok" class="result-cover" src="" alt="cover" />
+          <p id="title-tiktok" class="font-semibold text-sm leading-snug"></p>
+          <p class="text-xs font-semibold uppercase tracking-widest" style="color:var(--text-dim)" data-i18n="ql.label">
+            เลือกคุณภาพ</p>
+          <div class="flex gap-2" id="ql-tiktok">
+            <button id="q-normal-tiktok" class="q-btn" onclick="selectQuality('tiktok','normal')"><i
+                class="fa-solid fa-film"></i><span data-i18n="ql.normal">ปกติ</span><span
+                class="q-sub">480p</span></button>
+            <button id="q-hd-tiktok" class="q-btn q-hd" onclick="selectQuality('tiktok','hd')"><i
+                class="fa-solid fa-tv"></i><span>HD</span><span class="q-sub">1080p</span></button>
+            <button id="q-4k-tiktok" class="q-btn q-4k" disabled onclick="selectQuality('tiktok','4k')"><i
+                class="fa-solid fa-star"></i><span>4K</span><span class="q-sub">N/A</span></button>
+          </div>
+          <button id="dl-action-tiktok" class="dl-btn" onclick="triggerDownload('tiktok')">
+            <i class="fa-solid fa-download"></i><span data-i18n="dl.btn">โหลดเลย!</span>
+          </button>
+          <button class="another-btn" onclick="resetDownload('tiktok')"><i class="fa-solid fa-rotate-right"></i><span
+              data-i18n="dl.another">โหลดวิดีโออื่น</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- YouTube Download Page -->
+    <section id="page-youtube" class="hidden download-page max-w-xl mx-auto px-5 py-8">
+      <button class="back-btn mb-6" onclick="navigate('home')">
+        <i class="fa-solid fa-arrow-left"></i><span data-i18n="back">← กลับหน้าหลัก</span>
+      </button>
+      <div class="text-center mb-8">
+        <div class="text-5xl float-icon icon-yt mb-3"><i class="fa-brands fa-youtube"></i></div>
+        <h2 class="text-2xl font-black" data-i18n="dl.yt.title">YouTube Downloader</h2>
+        <p class="text-sm mt-1" style="color:var(--text-dim)" data-i18n="dl.yt.sub">Videos & Shorts — รองรับ 4K</p>
+      </div>
+      <div class="glass-card rounded-2xl p-6">
+        <div class="relative">
+          <input id="input-youtube" type="url" class="url-input" data-i18n-placeholder="input.placeholder"
+            placeholder="วางลิงก์ YouTube ที่นี่..." />
+          <button class="absolute right-4 top-1/2 -translate-y-1/2 text-sm"
+            style="background:none;border:none;color:var(--text-dim);cursor:pointer" onclick="pasteUrl('youtube')">
+            <i class="fa-solid fa-paste"></i>
+          </button>
+        </div>
+        <button id="btn-youtube" class="dl-btn" onclick="handleDownload('youtube')">
+          <i class="fa-solid fa-download"></i>
+          <span id="btn-youtube-text" data-i18n="dl.btn">โหลดเลย!</span>
+        </button>
+        <div id="result-youtube" class="hidden result-card mt-6 space-y-4">
+          <img id="cover-youtube" class="result-cover" src="" alt="cover" />
+          <p id="title-youtube" class="font-semibold text-sm leading-snug"></p>
+          <p class="text-xs font-semibold uppercase tracking-widest" style="color:var(--text-dim)" data-i18n="ql.label">
+            เลือกคุณภาพ</p>
+          <div class="flex gap-2" id="ql-youtube">
+            <button id="q-normal-youtube" class="q-btn" onclick="selectQuality('youtube','normal')"><i
+                class="fa-solid fa-film"></i><span data-i18n="ql.normal">ปกติ</span><span
+                class="q-sub">480p</span></button>
+            <button id="q-hd-youtube" class="q-btn q-hd" onclick="selectQuality('youtube','hd')"><i
+                class="fa-solid fa-tv"></i><span>HD</span><span class="q-sub">1080p</span></button>
+            <button id="q-4k-youtube" class="q-btn q-4k" onclick="selectQuality('youtube','4k')"><i
+                class="fa-solid fa-star"></i><span>4K</span><span class="q-sub">2160p</span></button>
+          </div>
+          <button id="dl-action-youtube" class="dl-btn" onclick="triggerDownload('youtube')">
+            <i class="fa-solid fa-download"></i><span data-i18n="dl.btn">โหลดเลย!</span>
+          </button>
+          <button class="another-btn" onclick="resetDownload('youtube')"><i class="fa-solid fa-rotate-right"></i><span
+              data-i18n="dl.another">โหลดวิดีโออื่น</span></button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer Credit -->
+  <footer class="relative z-10 text-center py-5" style="border-top:1px solid var(--glass-border)">
+    <a href="https://github.com/SeiyjekX" target="_blank" rel="noopener noreferrer"
+      class="inline-flex items-center gap-2 text-sm font-medium" style="color:var(--text-dim);transition:color 0.3s"
+      onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--text-dim)'">
+      <i class="fa-brands fa-github text-xl"></i>
+      <span>Made by SeiyjekX</span>
+    </a>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"><i id="toast-icon" class="fa-solid fa-circle-check"></i><span id="toast-msg"></span>
+  </div>
+
+  <!-- YouTube IFrame API (must be before app.js) -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <!-- App Logic -->
+  <script src="app.js"></script>
+</body>
+
+</html>
